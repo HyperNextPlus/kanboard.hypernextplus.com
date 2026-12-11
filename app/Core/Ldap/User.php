@@ -34,7 +34,6 @@ class User
      * Constructor
      *
      * @access public
-     * @param  Query $query
      * @param  Group  $group
      */
     public function __construct(Query $query, ?Group $group = null)
@@ -48,7 +47,6 @@ class User
      *
      * @static
      * @access public
-     * @param  Client    $client
      * @param  string    $username
      * @return LdapUserProvider
      */
@@ -84,7 +82,6 @@ class User
      * 2) Otherwise, use memberOf
      *
      * @access protected
-     * @param  Entry   $entry
      * @return string[]
      */
     protected function getGroups(Entry $entry)
@@ -317,7 +314,6 @@ class User
      * Get LDAP admin group DN
      *
      * @access public
-     * @return string
      */
     public function getGroupAdminDn(): string
     {
@@ -328,7 +324,6 @@ class User
      * Get LDAP application manager group DN
      *
      * @access public
-     * @return string
      */
     public function getGroupManagerDn(): string
     {

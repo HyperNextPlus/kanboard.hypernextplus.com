@@ -3,6 +3,7 @@
 namespace Kanboard\Model;
 
 use Kanboard\Core\Base;
+use Kanboard\Core\Security\Role;
 
 /**
  * Project Notification
@@ -18,16 +19,15 @@ class ProjectNotificationModel extends Base
      * @access public
      * @param  integer  $project_id
      * @param  string   $event_name
-     * @param  array    $event_data
      */
     public function sendNotifications($project_id, $event_name, array $event_data)
     {
         $project = $this->projectModel->getById($project_id);
+        $types = $this->projectNotificationTypeModel->getHiddenTypes();
 
-        $types = array_merge(
-            $this->projectNotificationTypeModel->getHiddenTypes(),
-            $this->projectNotificationTypeModel->getSelectedTypes($project_id)
-        );
+        if (! $this->hasRestrictedComment($event_data)) {
+            $types = array_merge($types, $this->projectNotificationTypeModel->getSelectedTypes($project_id));
+        }
 
         foreach ($types as $type) {
             $this->projectNotificationTypeModel->getType($type)->notifyProject($project, $event_name, $event_data);
@@ -35,11 +35,24 @@ class ProjectNotificationModel extends Base
     }
 
     /**
+     * Return true if the event contains a comment not visible to standard users
+     *
+     * Notification types selected for a project are configured by its managers,
+     * so they receive only the comments that standard users can see.
+     *
+     * @access private
+     * @return bool
+     */
+    private function hasRestrictedComment(array $event_data)
+    {
+        return isset($event_data['comment']['visibility']) && $event_data['comment']['visibility'] !== Role::APP_USER;
+    }
+
+    /**
      * Save settings for the given project
      *
      * @access public
      * @param  integer   $project_id
-     * @param  array     $values
      */
     public function saveSettings($project_id, array $values)
     {

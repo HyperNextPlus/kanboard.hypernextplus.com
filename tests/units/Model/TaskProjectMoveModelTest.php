@@ -13,6 +13,7 @@ use Kanboard\Model\TaskCreationModel;
 use Kanboard\Model\TaskFinderModel;
 use Kanboard\Model\TaskModel;
 use Kanboard\Model\TaskProjectMoveModel;
+use Kanboard\Model\TaskStatusModel;
 use Kanboard\Model\TaskTagModel;
 use Kanboard\Model\UserModel;
 
@@ -39,12 +40,15 @@ class TaskProjectMoveModelTest extends Base
         $this->assertEquals(1, $projectModel->create(array('name' => 'test1')));
         $this->assertEquals(2, $projectModel->create(array('name' => 'test2')));
 
+        $categoryModel = new CategoryModel($this->container);
+        $this->assertEquals(1, $categoryModel->create(array('name' => 'Category #1', 'project_id' => 1)));
+
         // We create a task
         $this->assertEquals(1, $taskCreationModel->create(array(
             'title' => 'test',
             'project_id' => 1,
             'owner_id' => 1,
-            'category_id' => 10,
+            'category_id' => 1,
             'position' => 333,
             'priority' => 1,
         )));
@@ -68,6 +72,83 @@ class TaskProjectMoveModelTest extends Base
         $this->assertEquals(1, $task['position']);
         $this->assertEquals(1, $task['priority']);
         $this->assertEquals('test', $task['title']);
+    }
+
+    public function testMoveAnotherProjectAppendsToDestinationColumn()
+    {
+        $taskProjectMoveModel = new TaskProjectMoveModel($this->container);
+        $taskCreationModel = new TaskCreationModel($this->container);
+        $taskFinderModel = new TaskFinderModel($this->container);
+        $projectModel = new ProjectModel($this->container);
+
+        $this->assertEquals(1, $projectModel->create(array('name' => 'test1')));
+        $this->assertEquals(2, $projectModel->create(array('name' => 'test2')));
+
+        // Two tasks already in the first column of the destination project
+        $this->assertEquals(1, $taskCreationModel->create(array('title' => 'A', 'project_id' => 2)));
+        $this->assertEquals(2, $taskCreationModel->create(array('title' => 'B', 'project_id' => 2)));
+
+        $this->assertEquals(3, $taskCreationModel->create(array('title' => 'C', 'project_id' => 1)));
+
+        $this->assertTrue($taskProjectMoveModel->moveToProject(3, 2));
+
+        $task = $taskFinderModel->getById(3);
+        $this->assertEquals(2, $task['project_id']);
+        $this->assertEquals(5, $task['column_id']);
+        $this->assertEquals(3, $task['position']);
+    }
+
+    public function testMoveAnotherProjectAppendsAfterPositionGap()
+    {
+        $taskProjectMoveModel = new TaskProjectMoveModel($this->container);
+        $taskCreationModel = new TaskCreationModel($this->container);
+        $taskFinderModel = new TaskFinderModel($this->container);
+        $taskStatusModel = new TaskStatusModel($this->container);
+        $projectModel = new ProjectModel($this->container);
+
+        $this->assertEquals(1, $projectModel->create(array('name' => 'test1')));
+        $this->assertEquals(2, $projectModel->create(array('name' => 'test2')));
+
+        // A(1) is closed, B(2) and C(3) are open
+        $this->assertEquals(1, $taskCreationModel->create(array('title' => 'A', 'project_id' => 2)));
+        $this->assertEquals(2, $taskCreationModel->create(array('title' => 'B', 'project_id' => 2)));
+        $this->assertEquals(3, $taskCreationModel->create(array('title' => 'C', 'project_id' => 2)));
+        $this->assertTrue($taskStatusModel->close(1));
+
+        $this->assertEquals(4, $taskCreationModel->create(array('title' => 'D', 'project_id' => 1)));
+
+        $this->assertTrue($taskProjectMoveModel->moveToProject(4, 2));
+
+        $task = $taskFinderModel->getById(4);
+        $this->assertEquals(5, $task['column_id']);
+        $this->assertEquals(4, $task['position']);
+        $this->assertEquals(3, $taskFinderModel->getById(3)['position']);
+    }
+
+    public function testMoveAnotherProjectCountsOnlyDestinationSwimlane()
+    {
+        $taskProjectMoveModel = new TaskProjectMoveModel($this->container);
+        $taskCreationModel = new TaskCreationModel($this->container);
+        $taskFinderModel = new TaskFinderModel($this->container);
+        $projectModel = new ProjectModel($this->container);
+        $swimlaneModel = new SwimlaneModel($this->container);
+
+        $this->assertEquals(1, $projectModel->create(array('name' => 'test1')));
+        $this->assertEquals(2, $projectModel->create(array('name' => 'test2')));
+        $this->assertEquals(3, $swimlaneModel->create(2, 'Other'));
+
+        // Two tasks in another swimlane of the destination column
+        $this->assertEquals(1, $taskCreationModel->create(array('title' => 'A', 'project_id' => 2, 'swimlane_id' => 3)));
+        $this->assertEquals(2, $taskCreationModel->create(array('title' => 'B', 'project_id' => 2, 'swimlane_id' => 3)));
+
+        $this->assertEquals(3, $taskCreationModel->create(array('title' => 'C', 'project_id' => 1)));
+
+        $this->assertTrue($taskProjectMoveModel->moveToProject(3, 2, 2, 5));
+
+        $task = $taskFinderModel->getById(3);
+        $this->assertEquals(2, $task['swimlane_id']);
+        $this->assertEquals(5, $task['column_id']);
+        $this->assertEquals(1, $task['position']);
     }
 
     public function testMoveAnotherProjectWithCategory()

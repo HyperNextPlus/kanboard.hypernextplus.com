@@ -18,8 +18,6 @@ class TaskInternalLinkController extends BaseController
      * Creation form
      *
      * @access public
-     * @param array $values
-     * @param array $errors
      * @throws PageNotFoundException
      * @throws \Kanboard\Core\Controller\AccessForbiddenException
      */
@@ -86,8 +84,6 @@ class TaskInternalLinkController extends BaseController
      * Edit form
      *
      * @access public
-     * @param array $values
-     * @param array $errors
      * @throws PageNotFoundException
      * @throws \Kanboard\Core\Controller\AccessForbiddenException
      */
@@ -98,6 +94,11 @@ class TaskInternalLinkController extends BaseController
 
         if (empty($values)) {
             $opposite_task = $this->taskFinderModel->getById($task_link['opposite_task_id']);
+
+            if (! $this->projectPermissionModel->isUserAllowed($opposite_task['project_id'], $this->userSession->getId())) {
+                throw new AccessForbiddenException();
+            }
+
             $values = $task_link;
             $values['title'] = '#'.$opposite_task['id'].' - '.$opposite_task['title'];
         }

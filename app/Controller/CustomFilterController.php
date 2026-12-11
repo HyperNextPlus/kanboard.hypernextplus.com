@@ -35,8 +35,6 @@ class CustomFilterController extends BaseController
      * Show creation form for custom filters
      *
      * @access public
-     * @param array $values
-     * @param array $errors
      */
     public function create(array $values = array(), array $errors = array())
     {
@@ -91,6 +89,8 @@ class CustomFilterController extends BaseController
         $project = $this->getProject();
         $filter = $this->getCustomFilter($project);
 
+        $this->checkPermission($project, $filter);
+
         $this->response->html($this->helper->layout->project('custom_filter/remove', array(
             'project' => $project,
             'filter' => $filter,
@@ -124,8 +124,6 @@ class CustomFilterController extends BaseController
      * Edit a custom filter (display the form)
      *
      * @access public
-     * @param  array $values
-     * @param  array $errors
      * @throws AccessForbiddenException
      * @throws \Kanboard\Core\Controller\PageNotFoundException
      */

@@ -54,8 +54,70 @@ abstract class BaseController extends Base
      */
     protected function checkWebhookToken()
     {
-        if (! hash_equals($this->configModel->get('webhook_token'), $this->request->getStringParam('token'))) {
+        $token = $this->configModel->get('webhook_token');
+
+        if ($token === '' || ! hash_equals($token, $this->request->getStringParam('token'))) {
             throw AccessForbiddenException::getInstance()->withoutLayout();
+        }
+    }
+
+    /**
+     * Return true if the user can create a task in the destination of a task copy or move
+     *
+     * The column is resolved like the duplication models do, so the column restrictions
+     * of the column where the task will land are applied.
+     *
+     * @access protected
+     * @param  integer $project_id Destination project id
+     * @param  integer $column_id  Requested column id
+     * @return bool
+     */
+    protected function canCreateTaskInDestination($project_id, $column_id)
+    {
+        $column_id = $this->taskDuplicationModel->getDestinationColumnId($project_id, $column_id);
+        return $this->helper->projectRole->canCreateTaskInColumn($project_id, $column_id);
+    }
+
+    /**
+     * Check that the user can create a task in the destination of a task copy or move
+     *
+     * @access protected
+     * @param  integer $project_id Destination project id
+     * @param  integer $column_id  Requested column id
+     * @throws AccessForbiddenException
+     */
+    protected function checkDestinationTaskCreation($project_id, $column_id)
+    {
+        if (! $this->canCreateTaskInDestination($project_id, $column_id)) {
+            throw new AccessForbiddenException();
+        }
+    }
+
+    /**
+     * Check that a custom role belongs to the project
+     *
+     * @access protected
+     * @param  integer $role_id
+     * @throws AccessForbiddenException
+     */
+    protected function checkProjectRole(array $project, $role_id)
+    {
+        if (empty($this->projectRoleModel->getById($project['id'], $role_id))) {
+            throw new AccessForbiddenException();
+        }
+    }
+
+    /**
+     * Check that a column belongs to the project
+     *
+     * @access protected
+     * @param  integer $column_id
+     * @throws AccessForbiddenException
+     */
+    protected function checkProjectColumn(array $project, $column_id)
+    {
+        if ((int) $this->columnModel->getProjectId($column_id) !== (int) $project['id']) {
+            throw new AccessForbiddenException();
         }
     }
 

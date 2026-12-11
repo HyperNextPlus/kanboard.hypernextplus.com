@@ -44,17 +44,21 @@
         </li>
         <?= $this->hook->render('template:task:dropdown:after-add-attachments', array('task' => $task)) ?>
 
+        <?php if ($this->projectRole->canCreateTaskInColumn($task['project_id'], $task['column_id'])): ?>
         <li>
             <?= $this->modal->small('files-o', t('Duplicate'), 'TaskDuplicationController', 'duplicate', array('task_id' => $task['id'])) ?>
         </li>
+        <?php endif ?>
         <li>
             <?= $this->modal->small('clipboard', t('Duplicate to project'), 'TaskDuplicationController', 'copy', array('task_id' => $task['id'], 'project_id' => $task['project_id'])) ?>
         </li>
         <?= $this->hook->render('template:task:dropdown:after-duplicate-task', array('task' => $task)) ?>
 
-        <li>
-            <?= $this->modal->small('clone', t('Move to project'), 'TaskDuplicationController', 'move', array('task_id' => $task['id'], 'project_id' => $task['project_id'])) ?>
-        </li>
+        <?php if ($this->projectRole->canMoveTaskToAnotherProject($task['project_id'])): ?>
+            <li>
+                <?= $this->modal->small('clone', t('Move to project'), 'TaskDuplicationController', 'move', array('task_id' => $task['id'], 'project_id' => $task['project_id'])) ?>
+            </li>
+        <?php endif ?>
         <li>
             <?= $this->modal->small('paper-plane', t('Send by email'), 'TaskMailController', 'create', array('task_id' => $task['id'])) ?>
         </li>

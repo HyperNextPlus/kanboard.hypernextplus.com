@@ -27,8 +27,6 @@ class TextHelper extends Base
     /**
      * Join with HTML escaping
      *
-     * @param  $glue
-     * @param  array $list
      * @return string
      */
     public function implode($glue, array $list)
@@ -44,11 +42,12 @@ class TextHelper extends Base
      *
      * @param  string    $text
      * @param  boolean   $isPublicLink
+     * @param  integer   $projectId
      * @return string
      */
-    public function markdown($text, $isPublicLink = false)
+    public function markdown($text, $isPublicLink = false, $projectId = 0)
     {
-        $parser = new Markdown($this->container, $isPublicLink);
+        $parser = new Markdown($this->container, $isPublicLink, $projectId);
         $parser->setSafeMode(true);
         $parser->setMarkupEscaped(MARKDOWN_ESCAPE_HTML);
         $parser->setBreaksEnabled(true);
@@ -112,6 +111,8 @@ class TextHelper extends Base
      */
     public function in($id, array $listing, $default_value = '?')
     {
+        $id = $id ?? '';
+
         if (isset($listing[$id])) {
             return $this->helper->text->e($listing[$id]);
         }

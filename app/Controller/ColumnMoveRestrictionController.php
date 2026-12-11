@@ -15,8 +15,6 @@ class ColumnMoveRestrictionController extends BaseController
     /**
      * Show form to create a new column restriction
      *
-     * @param  array $values
-     * @param  array $errors
      * @throws AccessForbiddenException
      */
     public function create(array $values = array(), array $errors = array())
@@ -45,6 +43,10 @@ class ColumnMoveRestrictionController extends BaseController
         list($valid, $errors) = $this->columnMoveRestrictionValidator->validateCreation($values);
 
         if ($valid) {
+            $this->checkProjectRole($project, $values['role_id']);
+            $this->checkProjectColumn($project, $values['src_column_id']);
+            $this->checkProjectColumn($project, $values['dst_column_id']);
+
             $restriction_id = $this->columnMoveRestrictionModel->create(
                 $project['id'],
                 $values['role_id'],

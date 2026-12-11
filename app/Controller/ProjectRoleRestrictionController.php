@@ -15,8 +15,6 @@ class ProjectRoleRestrictionController extends BaseController
     /**
      * Show form to create a new project restriction
      *
-     * @param  array $values
-     * @param  array $errors
      * @throws AccessForbiddenException
      */
     public function create(array $values = array(), array $errors = array())
@@ -41,6 +39,8 @@ class ProjectRoleRestrictionController extends BaseController
     {
         $project = $this->getProject();
         $values = $this->request->getValues();
+
+        $this->checkProjectRole($project, $values['role_id'] ?? 0);
 
         $restriction_id = $this->projectRoleRestrictionModel->create(
             $project['id'],

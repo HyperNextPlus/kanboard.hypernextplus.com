@@ -124,7 +124,6 @@ class SubtaskModel extends Base
     /**
      * Get subtasks for a list of tasks
      *
-     * @param array $taskIds
      * @return array
      */
     public function getAllByTaskIds(array $taskIds)
@@ -141,7 +140,6 @@ class SubtaskModel extends Base
     /**
      * Get subtasks for a list of tasks and a given assignee
      *
-     * @param  array   $taskIds
      * @param  integer $userId
      * @return array
      */
@@ -207,16 +205,20 @@ class SubtaskModel extends Base
      * Create a new subtask
      *
      * @access public
-     * @param  array    $values    Form values
+     * @param  array    $values                   Form values
+     * @param  bool     $updateTaskTimeTracking   Update parent task time tracking
      * @return bool|integer
      */
-    public function create(array $values)
+    public function create(array $values, $updateTaskTimeTracking = true)
     {
         $this->prepareCreation($values);
         $subtaskId = $this->db->table(self::TABLE)->persist($values);
 
         if ($subtaskId !== false) {
-            $this->subtaskTimeTrackingModel->updateTaskTimeTracking($values['task_id']);
+            if ($updateTaskTimeTracking) {
+                $this->subtaskTimeTrackingModel->updateTaskTimeTracking($values['task_id']);
+            }
+
             $this->queueManager->push($this->subtaskEventJob->withParams(
                 $subtaskId,
                 array(self::EVENT_CREATE_UPDATE, self::EVENT_CREATE)
@@ -230,7 +232,6 @@ class SubtaskModel extends Base
      * Update a subtask
      *
      * @access public
-     * @param  array $values
      * @param  bool  $fireEvent
      * @return bool
      */

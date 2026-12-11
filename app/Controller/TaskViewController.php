@@ -5,6 +5,7 @@ namespace Kanboard\Controller;
 use Kanboard\Core\Controller\AccessForbiddenException;
 use Kanboard\Core\Controller\PageNotFoundException;
 use Kanboard\Core\Security\Role;
+use Kanboard\Model\TaskModel;
 use Kanboard\Model\UserMetadataModel;
 
 /**
@@ -30,12 +31,16 @@ class TaskViewController extends BaseController
 
         $task = $this->taskFinderModel->getDetails($this->request->getIntegerParam('task_id'));
 
-        if (empty($task)) {
+        if (empty($task) || $task['project_id'] != $project['id'] || $task['is_active'] != TaskModel::STATUS_OPEN) {
             throw PageNotFoundException::getInstance()->withoutLayout();
         }
 
-        if ($task['project_id'] != $project['id']) {
-            throw AccessForbiddenException::getInstance()->withoutLayout();
+        $links = $this->taskLinkModel->getAllGroupedByLabel($task['id']);
+
+        foreach ($links as $label => $grouped_links) {
+            $links[$label] = array_values(array_filter($grouped_links, function ($link) use ($task) {
+                return $link['project_id'] == $task['project_id'] && $link['is_active'] == TaskModel::STATUS_OPEN;
+            }));
         }
 
         $this->response->html($this->helper->layout->app('task/public', array(
@@ -44,7 +49,7 @@ class TaskViewController extends BaseController
                 return $comment['visibility'] === Role::APP_USER;
             }),
             'subtasks' => $this->subtaskModel->getAll($task['id']),
-            'links' => $this->taskLinkModel->getAllGroupedByLabel($task['id']),
+            'links' => array_filter($links),
             'task' => $task,
             'columns_list' => $this->columnModel->getList($task['project_id']),
             'colors_list' => $this->colorModel->getList(),
@@ -74,7 +79,7 @@ class TaskViewController extends BaseController
             'images' => $this->taskFileModel->getAllImages($task['id']),
             'comments' => $this->commentModel->getAll($task['id'], $commentSortingDirection),
             'subtasks' => $subtasks,
-            'internal_links' => $this->taskLinkModel->getAllGroupedByLabel($task['id']),
+            'internal_links' => $this->taskLinkModel->getAllGroupedByLabel($task['id'], $this->userSession->getId()),
             'external_links' => $this->taskExternalLinkModel->getAll($task['id']),
             'link_label_list' => $this->linkModel->getList(0, false),
             'tags' => $this->taskTagModel->getTagsByTask($task['id']),

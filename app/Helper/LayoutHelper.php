@@ -69,6 +69,10 @@ class LayoutHelper extends Base
      */
     public function task($template, array $params)
     {
+        if (empty($params['project']) && ! empty($params['task']['project_id'])) {
+            $params['project'] = $this->projectModel->getById($params['task']['project_id']);
+        }
+
         $params['page_title'] = $params['task']['project_name'].', #'.$params['task']['id'].' - '.$params['task']['title'];
         $params['title'] = $params['task']['project_name'];
         return $this->subLayout('task/layout', 'task/sidebar', $template, $params);
@@ -79,7 +83,6 @@ class LayoutHelper extends Base
      *
      * @access public
      * @param  string $template
-     * @param  array  $params
      * @param  string $sidebar
      * @return string
      */
@@ -99,7 +102,6 @@ class LayoutHelper extends Base
      *
      * @access public
      * @param  string $template
-     * @param  array  $params
      * @return string
      */
     public function projectUser($template, array $params)
@@ -113,7 +115,6 @@ class LayoutHelper extends Base
      *
      * @access public
      * @param  string $template
-     * @param  array  $params
      * @return string
      */
     public function config($template, array $params)
@@ -134,7 +135,6 @@ class LayoutHelper extends Base
      *
      * @access public
      * @param  string $template
-     * @param  array  $params
      * @return string
      */
     public function plugin($template, array $params)
@@ -147,7 +147,6 @@ class LayoutHelper extends Base
      *
      * @access public
      * @param  string $template
-     * @param  array  $params
      * @return string
      */
     public function dashboard($template, array $params)
@@ -160,7 +159,6 @@ class LayoutHelper extends Base
      *
      * @access public
      * @param  string $template
-     * @param  array  $params
      * @return string
      */
     public function analytic($template, array $params)
@@ -196,7 +194,6 @@ class LayoutHelper extends Base
      * @param  string $sublayout
      * @param  string $sidebar
      * @param  string $template
-     * @param  array  $params
      * @param  bool   $ignoreAjax
      * @return string
      */

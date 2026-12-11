@@ -12,9 +12,6 @@ class TaskBulkController extends BaseController
 {
     /**
      * Show the form
-     *
-     * @param array $values
-     * @param array $errors
      */
     public function show(array $values = array(), array $errors = array())
     {
@@ -46,6 +43,7 @@ class TaskBulkController extends BaseController
     {
         $project = $this->getProject();
         $values = $this->request->getValues();
+        $values['project_id'] = $project['id'];
         list($valid, $errors) = $this->taskValidator->validateBulkCreation($values);
 
         if (! $valid) {
@@ -66,9 +64,6 @@ class TaskBulkController extends BaseController
 
     /**
      * Create all tasks
-     *
-     * @param array $project
-     * @param array $values
      */
     protected function createTasks(array $project, array $values)
     {

@@ -28,6 +28,7 @@ class TaskProjectMoveModel extends TaskDuplicationModel
         $values = $this->prepare($project_id, $swimlane_id, $column_id, $category_id, $owner_id, $task);
 
         $this->checkDestinationProjectValues($values);
+        $values['position'] = $this->getBottomPosition($project_id, $values['column_id'], $values['swimlane_id']);
         $this->tagDuplicationModel->syncTaskTagsToAnotherProject($task_id, $project_id);
 
         if ($this->db->table(TaskModel::TABLE)->eq('id', $task_id)->update($values)) {
@@ -35,6 +36,30 @@ class TaskProjectMoveModel extends TaskDuplicationModel
         }
 
         return true;
+    }
+
+    /**
+     * Get the position after the last task of a column and swimlane
+     *
+     * Positions can have gaps (closed, removed or moved out tasks), so the
+     * highest position is used instead of the number of tasks.
+     *
+     * @access protected
+     * @param  integer $project_id
+     * @param  integer $column_id
+     * @param  integer $swimlane_id
+     * @return integer
+     */
+    protected function getBottomPosition($project_id, $column_id, $swimlane_id)
+    {
+        $result = $this->db->table(TaskModel::TABLE)
+            ->eq('project_id', $project_id)
+            ->eq('swimlane_id', $swimlane_id)
+            ->eq('column_id', $column_id)
+            ->columns('MAX(position) AS pos')
+            ->findOne();
+
+        return empty($result) ? 1 : (int) $result['pos'] + 1;
     }
 
     /**
@@ -46,7 +71,6 @@ class TaskProjectMoveModel extends TaskDuplicationModel
      * @param  integer $column_id
      * @param  integer $category_id
      * @param  integer $owner_id
-     * @param  array   $task
      * @return array
      */
     protected function prepare($project_id, $swimlane_id, $column_id, $category_id, $owner_id, array $task)
@@ -55,7 +79,6 @@ class TaskProjectMoveModel extends TaskDuplicationModel
         $values['is_active'] = 1;
         $values['project_id'] = $project_id;
         $values['column_id'] = $column_id !== null ? $column_id : $task['column_id'];
-        $values['position'] = $this->taskFinderModel->countByColumnId($project_id, $values['column_id']) + 1;
         $values['swimlane_id'] = $swimlane_id !== null ? $swimlane_id : $task['swimlane_id'];
         $values['category_id'] = $category_id !== null ? $category_id : $task['category_id'];
         $values['owner_id'] = $owner_id !== null ? $owner_id : $task['owner_id'];

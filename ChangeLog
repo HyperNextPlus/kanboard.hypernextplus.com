@@ -1,3 +1,81 @@
+Version 1.2.58 (November 20, 2026)
+----------------------------------
+
+* refactor(otp): replace christian-riesen/otp with built-in TOTP
+* refactor(ical): replace eluceo/ical with built-in iCalendar writer
+* refactor(captcha): replace gregwar/captcha with built-in implementation
+* refactor(2fa): replace phpqrcode with built-in QR code encoder
+* fix(user): prevent project member disclosure in mention suggestions
+* fix(task): validate project references and assignees
+* fix(task): require task creation access for copy and move destinations
+* fix(task): prevent cross-project link disclosure in public views
+* fix(task): format time spent to two decimal places
+* fix(subtask): preserve task estimate for automatic subtasks
+* fix(session): write SQLite sessions with insert ... on conflict
+* fix(notification): prevent restricted comment disclosure
+* fix(ldap): reject empty passwords to prevent unauthenticated binds
+* fix(ical): write valid event dates and task links
+* fix(ical): prevent duplicate tasks and emit UTC dates
+* fix(ical): omit email addresses from task feeds
+* fix(ical): limit feed scope and use compliant UIDs and stamps
+* fix(ical): exclude tasks from revoked projects in the user feed
+* fix(http): pin outbound requests to validated public addresses
+* fix(helper): load the project in LayoutHelper::task() when the caller omits it
+* fix(feed): prevent restricted comment disclosure
+* fix(controller): pass the project to the task layout of comment and mail forms
+* fix(captcha): invalidate login challenges after validation
+* fix(board): prevent cross-project board data disclosure
+* fix(2fa): enforce brute-force protection for verification codes
+* fix: avoid PHP 8.5 deprecation warnings
+* feat(ical): add opt-in VTODO for tasks without dates
+* chore(deps): remove symfony/stopwatch
+* chore(deps): drop dead Symfony polyfills and doctrine/instantiator
+* chore(deps): bump symfony to 6.4 and psr/log to 3
+* chore(ci): harden GitHub Actions dependencies
+* build(deps): bump docker/login-action
+
+Version 1.2.57 (October 30, 2026)
+---------------------------------
+
+* fix(sqlite): make LIKE case-insensitive for non-ASCII characters
+* fix(docker): disable PHP session upload progress
+* fix(docker): correct PHP 8.5 and PHP-FPM configuration issues
+* fix(bulk): check access to opposite task when adding internal links
+* fix(api): hide inaccessible projects from lookup procedures
+* fix: remove PHP 8.5 deprecation warnings
+* feat(user): allow searching users by exact email address
+* chore(deps): remove vendored event-dispatcher composer.json
+* build(deps): bump the github-actions group with 2 updates
+
+Version 1.2.56 (October 21, 2026)
+---------------------------------
+
+* build(docker): upgrade PHP to 8.5 (fixes CVE-2026-109618 and CVE-2026-109619)
+
+Version 1.2.55 (October 20, 2026)
+---------------------------------
+
+* fix(session): scope the session cookie to the directory without a trailing slash
+* fix(security): validate and escape color IDs
+* fix(security): select client IP from the rightmost untrusted hop
+* fix(security): restrict dashboard tasks to authorized projects
+* fix(security): project authorization bypass
+* fix(security): preserve unscoped dashboard pagination
+* fix(security): escape the project name in the analytic modal title
+* fix(ldap): enable notifications for auto-created LDAP users
+* fix(ical): only accept known columns as the calendar start date
+* fix(api): return a full batch response when one request is forbidden
+* fix(api): require manager role for project metadata writes
+* feat(locale): polish Swedish interface strings
+* feat(locale): add Azerbaijani translation
+* feat(api): support attachment creator IDs
+* feat: add WebP image upload support
+* ci: stop persisting the checkout token, no job pushes with git
+* ci: declare a read-only job token on the mirror, docker and linter workflows
+* build(deps): bump the github-actions group with 3 updates
+* build(deps): bump docker/setup-qemu-action in the github-actions group
+* build(deps): bump actions/upload-artifact
+
 Version 1.2.54 (August 28, 2026)
 --------------------------------
 
